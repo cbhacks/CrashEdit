@@ -30,8 +30,11 @@ namespace CrashEdit.CE
                 {
                     render.StopDisplay();
                     render.StopLogic();
-                    MakeCurrent();
-                    InitGL();
+                    lock (render.mLock)
+                    {
+                        MakeCurrent();
+                        InitGL();
+                    }
                 }
             }
         }

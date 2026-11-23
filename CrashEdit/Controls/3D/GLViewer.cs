@@ -453,8 +453,11 @@ namespace CrashEdit.CE
             if (!loaded)
             {
                 dbgContextDir.Add("load");
-                MakeCurrent();
-                LoadGL();
+                lock (render.mLock)
+                {
+                    MakeCurrent();
+                    LoadGL();
+                }
                 loaded = true;
                 dbgContextDir.RemoveLast();
             }
@@ -474,11 +477,11 @@ namespace CrashEdit.CE
                 dbgContextDir.Add("render");
                 render.DebugRenderMs = 0;
 
-                MakeCurrent();
-
                 // mutex lock to prevent races with the renderinfo timer and using the renderinfo itself
                 lock (render.mLock)
                 {
+                    MakeCurrent();
+
                     dbgContextDir.Add("setup");
 
                     GL.BeginQuery(QueryTarget.TimeElapsed, qryGpuTime);
@@ -1252,18 +1255,21 @@ namespace CrashEdit.CE
 
         protected override void Dispose(bool disposing)
         {
-            MakeCurrent();
-
             render.Dispose();
 
-            GL.DeleteQuery(qryGpuTime);
+            lock (render.mLock)
+            {
+                MakeCurrent();
 
-            vaoSprites?.Dispose();
-            vaoLines?.Dispose();
-            vaoLinesThick?.Dispose();
-            vaoTris?.Dispose();
-            vaoText?.Dispose();
-            vaoOctree?.Dispose();
+                GL.DeleteQuery(qryGpuTime);
+
+                vaoSprites?.Dispose();
+                vaoLines?.Dispose();
+                vaoLinesThick?.Dispose();
+                vaoTris?.Dispose();
+                vaoText?.Dispose();
+                vaoOctree?.Dispose();
+            }
 
             base.Dispose(disposing);
         }
